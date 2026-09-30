@@ -1,4 +1,5 @@
 import { Bar } from 'react-chartjs-2';
+import { themeColor, useThemeVersion } from '../theme';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,26 +14,28 @@ const HOUR_LABELS = Array.from({ length: 24 }, (_, i) => `${i}`);
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function barOptions(xLabel) {
+  const muted = themeColor('gray-400');
   return {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
       x: {
-        title: { display: true, text: xLabel, color: '#8b949e', font: { size: 10 } },
-        ticks: { color: '#8b949e', font: { size: 9 }, maxRotation: 0 },
+        title: { display: true, text: xLabel, color: muted, font: { size: 10 } },
+        ticks: { color: muted, font: { size: 9 }, maxRotation: 0 },
         grid: { display: false }
       },
       y: {
         beginAtZero: true,
-        ticks: { color: '#8b949e', precision: 0, font: { size: 9 } },
-        grid: { color: '#30363d' }
+        ticks: { color: muted, precision: 0, font: { size: 9 } },
+        grid: { color: themeColor('color-border') }
       }
     }
   };
 }
 
 export default function CommitActivityChart({ commitTimes }) {
+  useThemeVersion();
   if (!commitTimes || commitTimes.totalSampledPushes === 0) {
     return (
       <div className="card">
@@ -46,11 +49,11 @@ export default function CommitActivityChart({ commitTimes }) {
 
   const hourData = {
     labels: HOUR_LABELS,
-    datasets: [{ data: hourBuckets, backgroundColor: '#58a6ff', borderRadius: 2, barThickness: 6 }]
+    datasets: [{ data: hourBuckets, backgroundColor: themeColor('chart-2'), borderRadius: 3, barThickness: 6 }]
   };
   const dayData = {
     labels: DAY_LABELS,
-    datasets: [{ data: dayBuckets, backgroundColor: '#3fb950', borderRadius: 4 }]
+    datasets: [{ data: dayBuckets, backgroundColor: themeColor('color-accent'), borderRadius: 6 }]
   };
 
   return (

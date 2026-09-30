@@ -1,0 +1,44 @@
+{
+  "name": "github-analyzer-desktop",
+  "productName": "GitHub Analyzer",
+  "version": "1.0.0",
+  "description": "GitHub Personality Analyzer for Windows (Electron)",
+  "author": "Prahlad Singh",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "build:web": "node scripts/build-web.js",
+    "start": "npm run build:web && electron .",
+    "dev": "cross-env ELECTRON_DEV_URL=http://localhost:5173 electron .",
+    "dist:exe": "npm run build:web && electron-builder --win nsis --x64",
+    "dist:store": "npm run build:web && node scripts/check-store-config.js && electron-builder --win appx --x64"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.githubanalyzer.desktop",
+    "productName": "GitHub Analyzer",
+    "copyright": "Copyright © Prahlad Singh",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["src/**/*", "web-dist/**/*", "package.json"],
+    "win": { "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "appx": {
+      "applicationId": "GitHubAnalyzer",
+      "displayName": "GitHub Analyzer",
+      "identityName": "REPLACE_WITH_PACKAGE_IDENTITY_NAME",
+      "publisher": "CN=REPLACE_WITH_PUBLISHER_ID",
+      "publisherDisplayName": "REPLACE_WITH_PUBLISHER_DISPLAY_NAME",
+      "languages": ["en-US"],
+      "backgroundColor": "#F5EFE3",
+      "showNameOnTiles": false
+    }
+  }
+}

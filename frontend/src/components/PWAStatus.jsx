@@ -73,7 +73,7 @@ export default function PWAStatus() {
             {needRefresh && (
               <button
                 onClick={() => updateServiceWorker(true)}
-                className="bg-accent text-black text-xs font-medium rounded-md px-3 py-1.5"
+                className="bg-accent text-onaccent text-xs font-medium rounded-full px-4 py-1.5"
               >
                 Reload
               </button>
@@ -95,7 +95,7 @@ export default function PWAStatus() {
           <div className="flex gap-2 shrink-0">
             <button
               onClick={handleInstallClick}
-              className="bg-accent text-black text-xs font-medium rounded-md px-3 py-1.5"
+              className="bg-accent text-onaccent text-xs font-medium rounded-full px-4 py-1.5"
             >
               Install
             </button>

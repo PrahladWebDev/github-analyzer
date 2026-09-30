@@ -103,20 +103,20 @@ export default function ShareSummary({ data }) {
       <button
         onClick={handleCopyLink}
         title="Copy a shareable link to this profile"
-        className="text-xs bg-panel border border-border rounded-lg px-3 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
+        className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
       >
         {linkCopied ? '✅ Link copied!' : linkFailed ? '⚠️ Copy failed' : '🔗 Copy share link'}
       </button>
       <button
         onClick={handleCopy}
-        className="text-xs bg-panel border border-border rounded-lg px-3 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
+        className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
       >
         {copied ? '✅ Copied!' : failed ? '⚠️ Copy failed' : '📋 Copy shareable summary'}
       </button>
       <button
         onClick={handleCopyMarkdown}
         title="Copy as Markdown for your GitHub README"
-        className="text-xs bg-panel border border-border rounded-lg px-3 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
+        className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
       >
         {mdCopied ? '✅ Copied!' : mdFailed ? '⚠️ Copy failed' : '📄 Copy as Markdown'}
       </button>

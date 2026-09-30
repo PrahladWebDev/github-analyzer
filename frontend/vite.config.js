@@ -19,8 +19,8 @@ export default defineConfig({
         display: 'standalone',
         display_override: ['window-controls-overlay', 'standalone'],
         orientation: 'portrait-primary',
-        background_color: '#0d1117',
-        theme_color: '#0d1117',
+        background_color: '#F5EFE3',
+        theme_color: '#F5EFE3',
         categories: ['developer', 'productivity', 'utilities'],
         icons: [
           { src: '/icon-72.png', sizes: '72x72', type: 'image/png' },

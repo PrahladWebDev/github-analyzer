@@ -1,18 +1,23 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="cream">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the saved theme before first paint (default: cream) to avoid a flash.
+      try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'cream'); }
+      catch (e) { document.documentElement.setAttribute('data-theme', 'cream'); }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>GitHub Personality Analyzer</title>
     <meta name="description" content="Analyze any GitHub profile: language breakdown, commit activity, personality radar, career timeline and AI-generated summaries." />
 
     <!-- PWA -->
-    <meta name="theme-color" content="#0d1117" />
+    <meta name="theme-color" content="#F5EFE3" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="GH Analyzer" />
   </head>
   <body class="bg-base text-ink">

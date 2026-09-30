@@ -34,12 +34,12 @@ export default function AISummary({ username, summary, loadingSummary }) {
         <button
           onClick={handleRoast}
           disabled={loadingRoast}
-          className="text-sm bg-base border border-border rounded-lg px-3 py-1.5 hover:border-accent transition disabled:opacity-50"
+          className="text-sm bg-inset border border-border rounded-full px-4 py-1.5 hover:border-accent transition disabled:opacity-50"
         >
           {loadingRoast ? 'Roasting…' : '🔥 Generate a light-hearted AI roast (optional)'}
         </button>
         {roast && <p className="text-gray-300 text-sm mt-3 italic">"{roast}"</p>}
-        {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
+        {error && <p className="text-danger text-sm mt-2">{error}</p>}
       </div>
     </div>
   );

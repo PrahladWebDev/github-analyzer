@@ -7,7 +7,7 @@ export default function BadgeList({ badges, stats }) {
           <span
             key={b.name}
             title={b.detail}
-            className="bg-base border border-border rounded-full px-3 py-1 text-sm flex items-center gap-1"
+            className="bg-inset border border-border rounded-full px-3.5 py-1.5 text-sm flex items-center gap-1"
           >
             <span>{b.icon}</span>
             <span>{b.name}</span>
@@ -28,7 +28,7 @@ export default function BadgeList({ badges, stats }) {
 
 function MiniStat({ label, value }) {
   return (
-    <div className="bg-base border border-border rounded-lg px-3 py-2 text-center">
+    <div className="bg-inset border border-border rounded-2xl px-3 py-3 text-center">
       <div className="font-semibold">{value}</div>
       <div className="text-gray-500 text-xs">{label}</div>
     </div>

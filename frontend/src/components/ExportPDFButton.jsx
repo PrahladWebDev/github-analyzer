@@ -33,12 +33,12 @@ export default function ExportPDFButton({ data, summary }) {
       const margin = 48;
       let y = 56;
 
-      const accent = [88, 166, 255];
-      const gray = [110, 118, 129];
-      const ink = [20, 24, 30];
+      const accent = [78, 110, 82];
+      const gray = [111, 101, 85];
+      const ink = [44, 38, 32];
 
       // Header band
-      doc.setFillColor(13, 17, 23);
+      doc.setFillColor(245, 239, 227);
       doc.rect(0, 0, pageWidth, 110, 'F');
 
       const avatarData = await toDataUrl(profile.avatarUrl);
@@ -51,15 +51,15 @@ export default function ExportPDFButton({ data, summary }) {
       }
 
       const textX = avatarData ? margin + 75 : margin;
-      doc.setTextColor(255, 255, 255);
+      doc.setTextColor(...ink);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(20);
       doc.text(profile.name || profile.login, textX, 55);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
-      doc.setTextColor(...accent.map((c) => Math.min(255, c + 40)));
+      doc.setTextColor(...accent);
       doc.text(`@${profile.login}`, textX, 72);
-      doc.setTextColor(180, 190, 200);
+      doc.setTextColor(...gray);
       doc.setFontSize(9);
       doc.text(`${profile.followers} followers · ${stats.totalRepos} repos · ${stats.totalStars} stars`, textX, 88);
 
@@ -195,7 +195,7 @@ export default function ExportPDFButton({ data, summary }) {
     <button
       onClick={handleExport}
       disabled={status === 'working'}
-      className="text-xs bg-panel border border-border rounded-lg px-3 py-1.5 hover:border-accent transition text-gray-300 shrink-0 disabled:opacity-50"
+      className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0 disabled:opacity-50"
     >
       {status === 'working' && '⏳ Building PDF…'}
       {status === 'done' && '✅ Saved!'}

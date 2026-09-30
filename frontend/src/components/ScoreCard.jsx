@@ -1,15 +1,15 @@
 function scoreColor(score) {
   if (score >= 80) return 'text-accent2';
-  if (score >= 60) return 'text-accent';
-  if (score >= 40) return 'text-yellow-400';
-  return 'text-red-400';
+  if (score >= 60) return 'text-info';
+  if (score >= 40) return 'text-warn';
+  return 'text-danger';
 }
 
 function barColor(score) {
   if (score >= 80) return 'bg-accent2';
-  if (score >= 60) return 'bg-accent';
-  if (score >= 40) return 'bg-yellow-400';
-  return 'bg-red-400';
+  if (score >= 60) return 'bg-info';
+  if (score >= 40) return 'bg-warn';
+  return 'bg-danger';
 }
 
 export default function ScoreCard({ scorecard }) {
@@ -24,14 +24,14 @@ export default function ScoreCard({ scorecard }) {
       <div className="flex flex-col sm:flex-row gap-6">
         <div className="flex flex-col items-center justify-center shrink-0">
           <svg width="120" height="120" viewBox="0 0 100 100" className="-rotate-90">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--color-border))" strokeWidth="8" />
+            <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--color-inset))" strokeWidth="10" />
             <circle
               cx="50"
               cy="50"
               r="46"
               fill="none"
               stroke="rgb(var(--color-accent))"
-              strokeWidth="8"
+              strokeWidth="10"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
@@ -39,13 +39,13 @@ export default function ScoreCard({ scorecard }) {
             />
           </svg>
           <div className="-mt-[76px] mb-[44px] text-center">
-            <div className="text-2xl font-bold">{overall}</div>
+            <div className="text-3xl font-extrabold tracking-tight">{overall}</div>
             <div className="text-[10px] text-gray-500">/ 100</div>
           </div>
           <div className="text-center mt-1">
             <div className="text-xs text-gray-500">Developer Profile Score</div>
             {archetype && (
-              <div className="text-sm font-medium mt-1">
+              <div className="text-sm font-semibold text-accent mt-1">
                 {archetype.icon} {archetype.name}
               </div>
             )}
@@ -61,7 +61,7 @@ export default function ScoreCard({ scorecard }) {
                 </span>
                 <span className={`font-semibold ${scoreColor(c.score)}`}>{c.score}</span>
               </div>
-              <div className="h-1.5 rounded-full bg-base overflow-hidden">
+              <div className="h-2 rounded-full bg-inset overflow-hidden">
                 <div
                   className={`h-full rounded-full ${barColor(c.score)}`}
                   style={{ width: `${c.score}%`, transition: 'width 0.8s ease-out' }}

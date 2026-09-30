@@ -1,12 +1,15 @@
+import { themeColor, useThemeVersion } from '../theme';
+
 function colorFor(count) {
-  if (!count) return '#161b22';
-  if (count < 2) return '#0e4429';
-  if (count < 4) return '#006d32';
-  if (count < 7) return '#26a641';
-  return '#39d353';
+  if (!count) return themeColor('heat-0');
+  if (count < 2) return themeColor('heat-1');
+  if (count < 4) return themeColor('heat-2');
+  if (count < 7) return themeColor('heat-3');
+  return themeColor('heat-4');
 }
 
 export default function CommitHeatmap({ heatmap }) {
+  useThemeVersion();
   const { days, longestStreak, note } = heatmap;
   const dayMap = new Map(days.map((d) => [d.date, d.count]));
 

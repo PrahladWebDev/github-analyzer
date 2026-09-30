@@ -2,75 +2,154 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* ---- Cream (default): oat paper, espresso ink, matcha accent ---- */
+:root,
+html[data-theme='cream'] {
+  --color-base: 245 239 227;
+  --color-panel: 255 252 246;
+  --color-inset: 243 236 221;
+  --color-border: 233 224 205;
+  --color-accent: 78 110 82;
+  --color-accent2: 95 145 96;
+  --color-info: 95 143 168;
+  --color-ink: 44 38 32;
+  --color-on-accent: 255 251 242;
+  --color-danger: 192 96 78;
+  --color-warn: 200 149 46;
+  --gray-200: 60 52 44;
+  --gray-300: 74 65 54;
+  --gray-400: 111 101 85;
+  --gray-500: 125 115 99;
+  --gray-600: 140 129 112;
+  --chart-1: 78 110 82;
+  --chart-2: 201 132 143;
+  --chart-3: 200 149 46;
+  --chart-4: 95 143 168;
+  --chart-5: 139 111 168;
+  --chart-6: 192 96 78;
+  --chart-7: 143 174 107;
+  --chart-8: 168 139 106;
+  --heat-0: 243 236 221;
+  --heat-1: 217 226 198;
+  --heat-2: 181 201 154;
+  --heat-3: 131 165 118;
+  --heat-4: 78 110 82;
+  --glow-1: 246 227 180;
+  --glow-2: 213 224 195;
+  --glow-a: 0.7;
+  --card-shadow: 0 10px 30px -12px rgba(122, 92, 46, 0.2), 0 1px 2px rgba(122, 92, 46, 0.06);
+}
+
+/* ---- Shared by every dark theme ---- */
+html[data-theme='dark'],
+html[data-theme='dracula'],
+html[data-theme='nord'],
+html[data-theme='synthwave'],
+html[data-theme='forest'] {
+  --color-on-accent: 13 17 23;
+  --color-danger: 255 123 114;
+  --color-warn: 227 179 65;
+  --gray-200: 229 231 235;
+  --gray-300: 209 213 219;
+  --gray-400: 156 163 175;
+  --gray-500: 107 114 128;
+  --gray-600: 75 85 99;
+  --chart-1: 88 166 255;
+  --chart-2: 63 185 80;
+  --chart-3: 247 120 186;
+  --chart-4: 227 179 65;
+  --chart-5: 163 113 247;
+  --chart-6: 255 123 114;
+  --chart-7: 121 192 255;
+  --chart-8: 86 211 100;
+  --heat-1: 14 68 41;
+  --heat-2: 0 109 50;
+  --heat-3: 38 166 65;
+  --heat-4: 57 211 83;
+  --glow-a: 0.06;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme='dark'] {
   --color-base: 13 17 23;
   --color-panel: 22 27 34;
+  --color-inset: 13 17 23;
   --color-border: 48 54 61;
   --color-accent: 88 166 255;
   --color-accent2: 63 185 80;
+  --color-info: 88 166 255;
   --color-ink: 236 239 244;
+  --heat-0: 22 27 34;
+  --glow-1: 88 166 255;
+  --glow-2: 88 166 255;
 }
 
 html[data-theme='light'] {
   --color-base: 255 255 255;
   --color-panel: 246 248 250;
+  --color-inset: 255 255 255;
   --color-border: 208 215 222;
   --color-accent: 9 105 218;
   --color-accent2: 26 127 55;
+  --color-info: 9 105 218;
   --color-ink: 31 35 40;
+  --color-on-accent: 255 255 255;
+  --color-danger: 207 34 46;
+  --color-warn: 154 103 0;
+  --gray-200: 31 35 40;
+  --gray-300: 55 60 68;
+  --gray-400: 87 96 106;
+  --gray-500: 101 109 118;
+  --gray-600: 140 149 159;
+  --chart-1: 9 105 218;
+  --chart-2: 26 127 55;
+  --chart-3: 191 57 137;
+  --chart-4: 154 103 0;
+  --chart-5: 130 80 223;
+  --chart-6: 207 34 46;
+  --chart-7: 5 80 174;
+  --chart-8: 45 164 78;
+  --heat-0: 235 237 240;
+  --heat-1: 155 233 168;
+  --heat-2: 64 196 99;
+  --heat-3: 48 161 78;
+  --heat-4: 33 110 57;
+  --glow-1: 9 105 218;
+  --glow-2: 9 105 218;
+  --glow-a: 0.05;
+  --card-shadow: 0 1px 3px rgba(31, 35, 40, 0.08);
 }
 
-html[data-theme='dracula'] {
-  --color-base: 40 42 54;
-  --color-panel: 52 55 70;
-  --color-border: 68 71 90;
-  --color-accent: 189 147 249;
-  --color-accent2: 80 250 123;
-  --color-ink: 248 248 242;
-}
-
-html[data-theme='nord'] {
-  --color-base: 46 52 64;
-  --color-panel: 59 66 82;
-  --color-border: 76 86 106;
-  --color-accent: 136 192 208;
-  --color-accent2: 163 190 140;
-  --color-ink: 236 239 244;
-}
-
-html[data-theme='synthwave'] {
-  --color-base: 36 27 47;
-  --color-panel: 45 36 64;
-  --color-border: 77 59 99;
-  --color-accent: 255 126 219;
-  --color-accent2: 54 249 246;
-  --color-ink: 244 238 232;
-}
-
-html[data-theme='forest'] {
-  --color-base: 27 43 31;
-  --color-panel: 34 56 40;
-  --color-border: 52 80 58;
-  --color-accent: 127 191 127;
-  --color-accent2: 217 164 65;
-  --color-ink: 232 240 230;
-}
+html[data-theme='dracula'] { --color-base: 40 42 54; --color-panel: 52 55 70; --color-inset: 40 42 54; --color-border: 68 71 90; --color-accent: 189 147 249; --color-accent2: 80 250 123; --color-info: 189 147 249; --color-ink: 248 248 242; --glow-1: 189 147 249; --glow-2: 189 147 249; }
+html[data-theme='nord'] { --color-base: 46 52 64; --color-panel: 59 66 82; --color-inset: 46 52 64; --color-border: 76 86 106; --color-accent: 136 192 208; --color-accent2: 163 190 140; --color-info: 136 192 208; --color-ink: 236 239 244; --glow-1: 136 192 208; --glow-2: 136 192 208; }
+html[data-theme='synthwave'] { --color-base: 36 27 47; --color-panel: 45 36 64; --color-inset: 36 27 47; --color-border: 77 59 99; --color-accent: 255 126 219; --color-accent2: 54 249 246; --color-info: 255 126 219; --color-ink: 244 238 232; --glow-1: 255 126 219; --glow-2: 255 126 219; }
+html[data-theme='forest'] { --color-base: 27 43 31; --color-panel: 34 56 40; --color-inset: 27 43 31; --color-border: 52 80 58; --color-accent: 127 191 127; --color-accent2: 217 164 65; --color-info: 127 191 127; --color-ink: 232 240 230; --glow-1: 127 191 127; --glow-2: 127 191 127; }
 
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
   background-color: rgb(var(--color-base));
   color: rgb(var(--color-ink));
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+h1, h2, h3 {
+  letter-spacing: -0.015em;
+}
+
 .card {
-  @apply bg-panel border border-border rounded-xl p-5 shadow-sm;
+  @apply bg-panel border border-border rounded-3xl p-6 shadow-soft;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--color-accent));
+  outline-offset: 2px;
 }
 
 .heatmap-cell {
-  width: 11px;
-  height: 11px;
-  border-radius: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
 }
 
 @keyframes fade-in-up {
@@ -147,7 +226,7 @@ body {
   font-size: 11px;
   letter-spacing: 0.08em;
   padding: 3px 10px;
-  border-radius: 4px;
+  border-radius: 999px;
   border: 2px solid currentColor;
   white-space: nowrap;
   pointer-events: none;

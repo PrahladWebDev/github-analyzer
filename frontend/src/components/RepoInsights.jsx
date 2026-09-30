@@ -32,9 +32,9 @@ function getRepoTags(repo) {
 
 function healthColor(score) {
   if (score >= 80) return 'text-accent2 border-accent2/40';
-  if (score >= 60) return 'text-accent border-accent/40';
-  if (score >= 40) return 'text-yellow-400 border-yellow-400/40';
-  return 'text-red-400 border-red-400/40';
+  if (score >= 60) return 'text-info border-info/40';
+  if (score >= 40) return 'text-warn border-warn/40';
+  return 'text-danger border-danger/40';
 }
 
 function HealthBadge({ health }) {
@@ -70,7 +70,7 @@ export default function RepoInsights({ repos, timeline }) {
               href={r.url}
               target="_blank"
               rel="noreferrer"
-              className="block bg-base border border-border rounded-lg p-3 hover:border-accent transition"
+              className="block bg-inset border border-border rounded-2xl p-4 hover:border-accent transition"
             >
               <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
                 <span className="font-medium break-all">{r.name}</span>

@@ -1,4 +1,5 @@
 import { Radar } from 'react-chartjs-2';
+import { themeColor, useThemeVersion } from '../theme';
 import {
   Chart as ChartJS,
   RadialLinearScale,
@@ -13,6 +14,7 @@ ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 const gradeToScore = { A: 100, B: 80, C: 60, D: 40, F: 20 };
 
 export default function PersonalityRadar({ stats, commitTimes }) {
+  useThemeVersion();
   const metrics = [
     { label: 'Open Source', value: Math.min(100, stats.openSourceScore) },
     { label: 'Documentation', value: gradeToScore[stats.documentationGrade] ?? 20 },
@@ -27,10 +29,10 @@ export default function PersonalityRadar({ stats, commitTimes }) {
     datasets: [
       {
         data: metrics.map((m) => m.value),
-        backgroundColor: 'rgba(88, 166, 255, 0.18)',
-        borderColor: '#58a6ff',
-        pointBackgroundColor: '#3fb950',
-        pointBorderColor: '#0d1117',
+        backgroundColor: themeColor('color-accent', 0.2),
+        borderColor: themeColor('color-accent'),
+        pointBackgroundColor: themeColor('color-accent2'),
+        pointBorderColor: themeColor('color-panel'),
         borderWidth: 2
       }
     ]
@@ -44,9 +46,9 @@ export default function PersonalityRadar({ stats, commitTimes }) {
       r: {
         min: 0,
         max: 100,
-        angleLines: { color: '#30363d' },
-        grid: { color: '#30363d' },
-        pointLabels: { color: '#c9d1d9', font: { size: 11 } },
+        angleLines: { color: themeColor('color-border') },
+        grid: { color: themeColor('color-border') },
+        pointLabels: { color: themeColor('gray-300'), font: { size: 11 } },
         ticks: { display: false, stepSize: 25 }
       }
     }

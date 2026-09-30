@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "GitHub Analyzer",
+    "slug": "github-analyzer-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#F5EFE3"
+    },
+    "android": {
+      "package": "com.githubanalyzer.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F5EFE3"
+      }
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.githubanalyzer.app"
+    }
+  }
+}

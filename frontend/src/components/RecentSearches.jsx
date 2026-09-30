@@ -42,7 +42,7 @@ export default function RecentSearches({ onSelect, refreshKey }) {
         <button
           key={u}
           onClick={() => onSelect(u)}
-          className="text-xs bg-panel border border-border rounded-full px-2.5 py-1 hover:border-accent transition text-gray-300"
+          className="text-xs bg-panel border border-border rounded-full px-3 py-1 hover:border-accent transition text-gray-300"
         >
           @{u}
         </button>

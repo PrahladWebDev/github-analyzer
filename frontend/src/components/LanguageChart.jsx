@@ -1,11 +1,14 @@
 import { Doughnut } from 'react-chartjs-2';
+import { themeColor, useThemeVersion } from '../theme';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-const PALETTE = ['#58a6ff', '#3fb950', '#f778ba', '#e3b341', '#a371f7', '#ff7b72', '#79c0ff', '#56d364'];
+const PALETTE_TOKENS = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'chart-7', 'chart-8'];
 
 export default function LanguageChart({ languages }) {
+  useThemeVersion();
+  const PALETTE = PALETTE_TOKENS.map((t) => themeColor(t));
   if (!languages.length) {
     return (
       <div className="card">
@@ -22,8 +25,8 @@ export default function LanguageChart({ languages }) {
       {
         data: top.map((l) => l.percentage),
         backgroundColor: PALETTE,
-        borderColor: '#161b22',
-        borderWidth: 2
+        borderColor: themeColor('color-panel'),
+        borderWidth: 3
       }
     ]
   };

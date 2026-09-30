@@ -109,19 +109,19 @@ export default function CompareView() {
           value={userA}
           onChange={(e) => setUserA(e.target.value)}
           placeholder="username-a"
-          className="bg-base border border-border rounded-lg px-3 py-2 text-sm flex-1"
+          className="bg-inset border border-border rounded-full px-4 py-2.5 text-sm flex-1 focus:outline-none focus:border-accent"
         />
         <span className="self-center text-gray-500 text-sm">vs</span>
         <input
           value={userB}
           onChange={(e) => setUserB(e.target.value)}
           placeholder="username-b"
-          className="bg-base border border-border rounded-lg px-3 py-2 text-sm flex-1"
+          className="bg-inset border border-border rounded-full px-4 py-2.5 text-sm flex-1 focus:outline-none focus:border-accent"
         />
         <button
           type="submit"
           disabled={loading}
-          className="bg-accent text-black font-medium rounded-lg px-4 py-2 text-sm disabled:opacity-50"
+          className="bg-accent text-onaccent font-medium rounded-full px-5 py-2.5 text-sm disabled:opacity-50"
         >
           {loading ? 'Comparing…' : 'Compare'}
         </button>
@@ -129,7 +129,7 @@ export default function CompareView() {
 
       <ProgressLoader active={loading} label="Comparing profiles" steps={COMPARE_STEPS} />
 
-      {error && <p className="text-red-400 text-sm">{error}</p>}
+      {error && <p className="text-danger text-sm">{error}</p>}
 
       {result && (
         <div>

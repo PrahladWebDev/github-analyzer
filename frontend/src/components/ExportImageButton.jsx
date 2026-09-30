@@ -70,7 +70,7 @@ export default function ExportImageButton({ targetRef, filename }) {
     <button
       onClick={handleExport}
       disabled={status === 'working'}
-      className="text-xs bg-panel border border-border rounded-lg px-3 py-1.5 hover:border-accent transition text-gray-300 shrink-0 disabled:opacity-50"
+      className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0 disabled:opacity-50"
     >
       {status === 'working' && '⏳ Exporting…'}
       {status === 'done' && '✅ Saved!'}

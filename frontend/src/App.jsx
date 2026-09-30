@@ -112,17 +112,17 @@ export default function App() {
     <div className="min-h-screen relative">
       <ThreeBackground />
 
-      <header className="border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+      <header>
+        <div className="max-w-4xl mx-auto px-4 pt-10 pb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold">GitHub Personality Analyzer</h1>
-            <p className="text-gray-500 text-sm mt-1">Enter a username to generate a developer personality report.</p>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">GitHub Personality Analyzer</h1>
+            <p className="text-gray-400 text-sm sm:text-[1rem] mt-2">Enter a username to generate a developer personality report.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <ThemeToggle />
             <button
               onClick={() => setShowCompare((v) => !v)}
-              className="text-sm bg-panel border border-border rounded-lg px-3 py-2 hover:border-accent transition"
+              className="text-sm font-medium bg-panel border border-border rounded-full px-4 py-2 shadow-soft hover:border-accent transition"
             >
               {showCompare ? 'Back to analysis' : '⚔️ Compare mode'}
             </button>
@@ -135,14 +135,14 @@ export default function App() {
           <CompareView />
         ) : (
           <>
-            <form onSubmit={handleSearch} className="flex gap-2">
+            <form onSubmit={handleSearch} className="flex items-center gap-2 p-1.5 bg-panel border border-border rounded-full shadow-soft focus-within:border-accent transition">
               <input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. torvalds"
                 list="username-suggestions"
                 autoComplete="off"
-                className="bg-panel border border-border rounded-lg px-4 py-2.5 flex-1 focus:outline-none focus:border-accent"
+                className="bg-transparent px-5 py-2.5 flex-1 min-w-0 focus:outline-none"
               />
               <datalist id="username-suggestions">
                 {SUGGESTED_USERS.map((u) => (
@@ -152,7 +152,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-accent text-black font-medium rounded-lg px-5 py-2.5 disabled:opacity-50"
+                className="bg-accent text-onaccent font-semibold rounded-full px-7 py-2.5 hover:opacity-90 transition disabled:opacity-50"
               >
                 {loading ? 'Analyzing…' : 'Analyze'}
               </button>
@@ -163,7 +163,7 @@ export default function App() {
             <ProgressLoader active={loading} label="Analyzing profile" />
 
             {error && (
-              <div className="card border-red-900 bg-red-950/30 text-red-300 text-sm">{error}</div>
+              <div className="card border-danger/30 bg-danger/10 text-danger text-sm">{error}</div>
             )}
 
             {data && (
@@ -196,8 +196,10 @@ export default function App() {
             )}
 
             {!data && !loading && !error && (
-              <div className="card text-center text-gray-500 py-12">
-                Search a GitHub username above to get started.
+              <div className="text-center py-16">
+                <div className="text-4xl font-extrabold text-accent tracking-tight mb-2">{'</>'}</div>
+                <div className="text-lg font-bold">Read any developer&apos;s story</div>
+                <p className="text-gray-400 text-sm mt-1">Search a GitHub username above to get started.</p>
               </div>
             )}
           </>
