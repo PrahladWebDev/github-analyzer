@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   SafeAreaView, ScrollView, View, Text, TextInput, TouchableOpacity,
-  StyleSheet, StatusBar, ActivityIndicator,
+  StyleSheet, StatusBar, ActivityIndicator, Platform,
 } from 'react-native';
 import { analyzeUser, getAISummary, extractErrorMessage } from './src/api';
 import { colors, softShadow } from './src/theme';
@@ -22,6 +22,11 @@ import CompareView from './src/components/CompareView';
 import ShareExport from './src/components/ShareExport';
 import ProgressLoader from './src/components/ProgressLoader';
 import RecentSearches, { addRecentSearch } from './src/components/RecentSearches';
+
+// RN's SafeAreaView only pads for the notch on iOS. On Android (edge-to-edge in
+// recent Expo SDKs) the content draws under the status bar, which is what made
+// the header text collide with the top of the screen.
+const TOP_INSET = Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0;
 
 const SUGGESTED_USERS = ['torvalds', 'gaearon', 'sindresorhus', 'tj', 'JakeWharton'];
 
@@ -69,17 +74,17 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.base} />
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <GradientBackground />
 
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.h1}>GitHub Analyzer</Text>
-          <Text style={styles.h1sub}>Generate a developer personality report.</Text>
+        <Text style={styles.h1}>GitHub Personality Analyzer</Text>
+        <Text style={styles.h1sub}>Enter a username to generate a developer personality report.</Text>
+        <View style={styles.headerActions}>
+          <TouchableOpacity style={styles.compareToggle} onPress={() => setShowCompare((v) => !v)}>
+            <Text style={styles.compareToggleText}>{showCompare ? 'Back to analysis' : '⚔️ Compare mode'}</Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.compareToggle} onPress={() => setShowCompare((v) => !v)}>
-          <Text style={styles.compareToggleText}>{showCompare ? 'Back to analysis' : '⚔️ Compare'}</Text>
-        </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -156,19 +161,17 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.base },
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8,
-  },
-  h1: { color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.8 },
-  h1sub: { color: colors.textMuted, fontSize: 13, marginTop: 3 },
+  root: { flex: 1, backgroundColor: colors.base, paddingTop: TOP_INSET },
+  header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
+  h1: { color: colors.text, fontSize: 26, fontWeight: '800', letterSpacing: -0.8, lineHeight: 32 },
+  h1sub: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   compareToggle: {
     backgroundColor: colors.panel, borderColor: colors.border, borderWidth: 1,
     borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14, ...softShadow, shadowOpacity: 0.06, shadowRadius: 10,
   },
   compareToggleText: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  scroll: { padding: 20, gap: 16, paddingBottom: 48 },
+  scroll: { padding: 20, gap: 16, paddingBottom: 96 },
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6, padding: 6,
     backgroundColor: colors.panel, borderColor: colors.border, borderWidth: 1,

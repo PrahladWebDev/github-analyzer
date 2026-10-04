@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Linking, StyleSheet, Platform } from 'react-native';
 import { colors, card } from '../theme';
 
 function buildMilestones({ profile, timeline, topRepos, stats }) {
@@ -54,8 +54,12 @@ export default function CareerTimeline({ profile, timeline, topRepos, stats }) {
       <View style={{ marginTop: 6 }}>
         {milestones.map((m, i) => (
           <View key={`${m.title}-${i}`} style={styles.item}>
-            <View style={styles.dot} />
-            <View style={{ flex: 1 }}>
+            {/* Dot + vertical rail, same look as the web timeline */}
+            <View style={styles.railCol}>
+              <View style={styles.dot} />
+              {i < milestones.length - 1 && <View style={styles.rail} />}
+            </View>
+            <View style={styles.content}>
               <View style={styles.titleRow}>
                 <Text style={styles.year}>{new Date(m.date).getFullYear()}</Text>
                 <Text style={styles.title}>{m.icon} {m.title}</Text>
@@ -77,12 +81,17 @@ export default function CareerTimeline({ profile, timeline, topRepos, stats }) {
   );
 }
 
+const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
+
 const styles = StyleSheet.create({
   heading: { color: colors.text, fontWeight: '700', fontSize: 16, letterSpacing: -0.2, marginBottom: 8 },
-  item: { flexDirection: 'row', gap: 10, marginBottom: 16 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.inset, marginTop: 4 },
-  titleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'baseline' },
-  year: { color: colors.textFaint, fontSize: 11 },
-  title: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  detail: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  item: { flexDirection: 'row', gap: 12 },
+  railCol: { width: 12, alignItems: 'center' },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.inset, marginTop: 3 },
+  rail: { flex: 1, width: 2, backgroundColor: colors.border, marginTop: 2 },
+  content: { flex: 1, paddingBottom: 20 },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, alignItems: 'baseline' },
+  year: { color: colors.textFaint, fontSize: 12, fontFamily: mono },
+  title: { color: colors.text, fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  detail: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: 3 },
 });

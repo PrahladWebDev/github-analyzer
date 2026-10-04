@@ -7,6 +7,9 @@ import axios from 'axios';
 // (e.g. your VPS, same as your other apps: https://api.yourdomain.com).
 const BASE_URL = 'https://ghanalyzer.prahladsingh.in';
 
+// The web app is served from the same domain as the API, so profile share links use it too.
+export const WEB_BASE_URL = BASE_URL;
+
 const client = axios.create({ baseURL: BASE_URL, timeout: 20000 });
 
 export async function analyzeUser(username, { deep = false } = {}) {

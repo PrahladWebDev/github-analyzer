@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Share, StyleSheet } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 import { colors } from '../theme';
+import { WEB_BASE_URL } from '../api';
 
 // Web version copied text to the clipboard (navigator.clipboard). Native has
 // no persistent OS clipboard-paste-anywhere flow that makes sense the same
@@ -27,6 +28,40 @@ function buildSummaryText(data) {
   ].filter(Boolean).join('\n');
 }
 
+// Ported from the web "Copy as Markdown" button — routed through the native
+// Share sheet since there is no copy-to-clipboard dependency in this app.
+function buildSummaryMarkdown(data) {
+  const { profile, stats, badges, languages, scorecard } = data;
+  const topLangs = languages.slice(0, 5).map((l) => `\`${l.language}\` ${l.percentage}%`).join(' · ');
+  const badgeLines = badges.map((b) => `- ${b.icon} **${b.name}**${b.detail ? ` — ${b.detail}` : ''}`).join('\n');
+  const categoryLines = scorecard
+    ? scorecard.categories.map((c) => `- ${c.icon} ${c.label}: **${c.score}**/100`).join('\n')
+    : null;
+
+  return [
+    `### 🧬 GitHub Developer Report — [@${profile.login}](https://github.com/${profile.login})`,
+    '',
+    scorecard
+      ? `**Developer Profile Score: ${scorecard.overall}/100** — ${scorecard.archetype.icon} ${scorecard.archetype.name}`
+      : null,
+    scorecard ? scorecard.explanation : null,
+    '',
+    categoryLines ? '**Scorecard:**' : null,
+    categoryLines || null,
+    '',
+    `${profile.followers} followers · ${stats.totalRepos} repos · ⭐ ${stats.totalStars} stars · 📖 Docs: ${stats.documentationGrade} · 🧠 OSS Score: ${stats.openSourceScore}/100`,
+    '',
+    topLangs ? `**Top languages:** ${topLangs}` : null,
+    '',
+    badgeLines ? '**Badges:**' : null,
+    badgeLines || null,
+    '',
+    '_Generated with GitHub Personality Analyzer_',
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
+}
+
 // `reportRef` is a ref to the View wrapping the whole report — captured as
 // an image and shared, replacing the web app's html2canvas + jsPDF export
 // buttons. This is more reliable on mobile than assembling a real PDF, and
@@ -37,6 +72,22 @@ export default function ShareExport({ data, reportRef }) {
   async function handleShareText() {
     try {
       await Share.share({ message: buildSummaryText(data) });
+    } catch {
+      // user cancelled — nothing to do
+    }
+  }
+
+  async function handleShareLink() {
+    try {
+      await Share.share({ message: `${WEB_BASE_URL}/profile/${data.profile.login}` });
+    } catch {
+      // user cancelled — nothing to do
+    }
+  }
+
+  async function handleShareMarkdown() {
+    try {
+      await Share.share({ message: buildSummaryMarkdown(data) });
     } catch {
       // user cancelled — nothing to do
     }
@@ -62,8 +113,14 @@ export default function ShareExport({ data, reportRef }) {
 
   return (
     <View style={styles.row}>
+      <TouchableOpacity style={styles.btn} onPress={handleShareLink}>
+        <Text style={styles.btnText}>🔗 Share link</Text>
+      </TouchableOpacity>
       <TouchableOpacity style={styles.btn} onPress={handleShareText}>
         <Text style={styles.btnText}>📋 Share summary</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.btn} onPress={handleShareMarkdown}>
+        <Text style={styles.btnText}>📄 Share as Markdown</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btn} onPress={handleShareImage} disabled={busy}>
         <Text style={styles.btnText}>{busy ? 'Capturing…' : '🖼️ Share as image'}</Text>
@@ -73,10 +130,10 @@ export default function ShareExport({ data, reportRef }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-start' },
   btn: {
     backgroundColor: colors.panel, borderColor: colors.border, borderWidth: 1,
-    borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14,
+    borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14,
   },
   btnText: { color: colors.text, fontSize: 12, fontWeight: '600' },
 });
