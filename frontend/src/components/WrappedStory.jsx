@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import { useCountUp, prefersReducedMotion } from '../motion';
-import { exportElementAsImage } from './ExportImageButton';
+import { downloadBlob } from './ExportImageButton';
 import { themeColor } from '../theme';
 
 const SLIDE_MS = 6000;
@@ -33,7 +33,15 @@ function buildSlides(data) {
     tone: 'accent',
     render: () => (
       <>
-        <img src={profile.avatarUrl} alt="" className="w-28 h-28 rounded-[32px] border-4 border-white/30 object-cover" crossOrigin="anonymous" />
+        <img
+          src={`/api/card/${encodeURIComponent(profile.login)}/avatar.png`}
+          alt=""
+          className="w-28 h-28 rounded-[32px] border-4 border-white/30 object-cover"
+          onError={(e) => {
+            // Fall back to GitHub directly if our copy is unavailable.
+            if (e.currentTarget.src !== profile.avatarUrl) e.currentTarget.src = profile.avatarUrl;
+          }}
+        />
         <p className="wrapped-kicker mt-8">Developer Wrapped</p>
         <h2 className="wrapped-title">{first}’s year on GitHub</h2>
         <p className="wrapped-sub">Tap the right side to go on.</p>
@@ -218,14 +226,125 @@ function buildSlides(data) {
   return slides;
 }
 
+// ---- "Save as video": each slide is captured as a picture, then played
+// into a canvas that the browser records. Mp4 where the browser can make it
+// (Safari, newer Chrome), otherwise WebM.
+const VIDEO_W = 720;
+const VIDEO_H = 1280;
+const HOLD_MS = 2800;
+const FADE_MS = 450;
+const SETTLE_MS = 1500;
+
+// Takes a picture of a slide with the browser's own renderer (html-to-image),
+// so it looks exactly like the screen. Entrance animations are switched off
+// first so every line is captured at full opacity.
+async function snapshotSlide(el, pixelRatio) {
+  const { toCanvas } = await import('html-to-image');
+  el.classList.add('wrapped-still');
+  try {
+    // A photo that fails to load must never stall the capture: use a blank
+    // pixel instead, and give up after 15 seconds.
+    const shot = toCanvas(el, {
+      pixelRatio,
+      skipFonts: true,
+      cacheBust: false,
+      imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+    });
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Taking the picture took too long. Please try again.')), 15000));
+    return await Promise.race([shot, timeout]);
+  } finally {
+    el.classList.remove('wrapped-still');
+  }
+}
+
+function pickVideoType() {
+  if (typeof MediaRecorder === 'undefined') return null;
+  const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  return types.find((t) => MediaRecorder.isTypeSupported(t)) || null;
+}
+
+function drawCover(ctx, img, alpha = 1) {
+  const r = Math.max(VIDEO_W / img.width, VIDEO_H / img.height);
+  const w = img.width * r;
+  const h = img.height * r;
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, (VIDEO_W - w) / 2, (VIDEO_H - h) / 2, w, h);
+  ctx.globalAlpha = 1;
+}
+
+function drawProgress(ctx, count, index, part) {
+  const pad = 24;
+  const gap = 8;
+  const segW = (VIDEO_W - pad * 2 - gap * (count - 1)) / count;
+  for (let i = 0; i < count; i += 1) {
+    const x = pad + i * (segW + gap);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(x, 24, segW, 6);
+    const fill = i < index ? 1 : i === index ? part : 0;
+    if (fill > 0) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, 24, segW * fill, 6);
+    }
+  }
+}
+
+function recordSlides(shots, onProgress) {
+  const mimeType = pickVideoType();
+  if (!mimeType) return Promise.reject(new Error('This browser cannot record video.'));
+  const canvas = document.createElement('canvas');
+  canvas.width = VIDEO_W;
+  canvas.height = VIDEO_H;
+  const ctx = canvas.getContext('2d');
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
+  const chunks = [];
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+
+  return new Promise((resolve, reject) => {
+    recorder.onerror = (e) => reject(e.error || new Error('Recording failed'));
+    recorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      resolve({ blob: new Blob(chunks, { type: mimeType.split(';')[0] }), ext: mimeType.startsWith('video/mp4') ? 'mp4' : 'webm' });
+    };
+    const total = shots.length * HOLD_MS;
+    let start = null;
+    const frame = (now) => {
+      if (start === null) start = now;
+      const t = Math.min(total, now - start);
+      const i = Math.min(shots.length - 1, Math.floor(t / HOLD_MS));
+      const local = t - i * HOLD_MS;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, VIDEO_W, VIDEO_H);
+      if (i > 0 && local < FADE_MS) {
+        drawCover(ctx, shots[i - 1]);
+        drawCover(ctx, shots[i], local / FADE_MS);
+      } else {
+        drawCover(ctx, shots[i]);
+      }
+      drawProgress(ctx, shots.length, i, local / HOLD_MS);
+      onProgress(t / total);
+      if (t < total) requestAnimationFrame(frame);
+      else setTimeout(() => recorder.stop(), 250);
+    };
+    recorder.start(250);
+    requestAnimationFrame(frame);
+  });
+}
+
 export default function WrappedStory({ data, onClose, onOpenCard }) {
   const slides = useMemo(() => buildSlides(data), [data]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [saving, setSaving] = useState(false);
+  // null, or { phase: 'capture' | 'record', progress: 0..1 } while making the video
+  const [video, setVideo] = useState(null);
+  const [videoError, setVideoError] = useState(null);
+  const canRecord = useMemo(() => Boolean(pickVideoType()), []);
   const slideRef = useRef(null);
   const holdRef = useRef(false);
+  const videoRef = useRef(null);
+  videoRef.current = video;
   const slide = slides[index];
   const last = index === slides.length - 1;
 
@@ -258,6 +377,7 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (videoRef.current) return;
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
@@ -279,7 +399,9 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
     if (!slideRef.current) return;
     setSaving(true);
     try {
-      await exportElementAsImage(slideRef.current, `${data.profile.login}-wrapped-${slide.key}`);
+      const canvas = await snapshotSlide(slideRef.current, Math.max(2, VIDEO_W / slideRef.current.offsetWidth));
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+      if (blob) downloadBlob(blob, `${data.profile.login}-wrapped-${slide.key}.png`);
     } catch {
       /* ignore — the button simply re-enables */
     } finally {
@@ -287,7 +409,36 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
     }
   }
 
+  async function saveVideo() {
+    if (video) return;
+    const startIndex = index;
+    setVideoError(null);
+    setPaused(true);
+    try {
+      const shots = [];
+      for (let i = 0; i < slides.length; i += 1) {
+        setVideo({ phase: 'capture', progress: i / slides.length });
+        setElapsed(0);
+        setIndex(i);
+        // Let the slide's numbers and bars finish animating before the picture.
+        await new Promise((r) => setTimeout(r, SETTLE_MS));
+        const el = slideRef.current;
+        shots.push(await snapshotSlide(el, Math.max(1, VIDEO_W / el.offsetWidth)));
+      }
+      setVideo({ phase: 'record', progress: 0 });
+      const { blob, ext } = await recordSlides(shots, (p) => setVideo({ phase: 'record', progress: p }));
+      downloadBlob(blob, `${data.profile.login}-year-in-review.${ext}`);
+    } catch (err) {
+      setVideoError(err?.message || 'Could not make the video.');
+    } finally {
+      setVideo(null);
+      setIndex(startIndex);
+      setElapsed(0);
+    }
+  }
+
   function onTap(e) {
+    if (video) return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width / 3) prev();
     else next();
@@ -308,10 +459,10 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
           ))}
         </div>
         <div className="absolute top-5 inset-x-0 z-20 flex justify-end gap-1 px-3">
-          <button onClick={() => setPaused((p) => !p)} className="wrapped-ctrl" aria-label={paused ? 'Play' : 'Pause'}>
+          <button onClick={() => setPaused((p) => !p)} disabled={Boolean(video)} className="wrapped-ctrl disabled:opacity-40" aria-label={paused ? 'Play' : 'Pause'}>
             <Icon name={paused ? 'play' : 'pause'} size={18} />
           </button>
-          <button onClick={onClose} className="wrapped-ctrl" aria-label="Close">
+          <button onClick={onClose} disabled={Boolean(video)} className="wrapped-ctrl disabled:opacity-40" aria-label="Close">
             <Icon name="x" size={18} />
           </button>
         </div>
@@ -334,21 +485,39 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
           {slide.render()}
         </div>
 
+        {videoError && (
+          <p className="absolute bottom-20 inset-x-4 z-20 text-center text-sm text-white bg-black/50 rounded-xl px-3 py-2">{videoError}</p>
+        )}
+        {video && (
+          <p className="absolute bottom-20 inset-x-4 z-20 text-center text-xs text-white/90" aria-live="polite">
+            Keep this tab open — the video is being made ({slides.length * 3} seconds).
+          </p>
+        )}
         <div className="absolute bottom-0 inset-x-0 z-20 flex items-center justify-between gap-2 px-4 pb-4">
-          <button onClick={prev} disabled={index === 0} className="wrapped-ctrl disabled:opacity-30" aria-label="Previous slide">
+          <button onClick={prev} disabled={index === 0 || Boolean(video)} className="wrapped-ctrl disabled:opacity-30" aria-label="Previous slide">
             <Icon name="chevronLeft" size={20} />
           </button>
-          <div className="flex gap-2">
-            <button onClick={saveSlide} disabled={saving} className="wrapped-pill">
+          <div className="flex flex-wrap justify-center gap-2">
+            <button onClick={saveSlide} disabled={saving || Boolean(video)} className="wrapped-pill disabled:opacity-50">
               <Icon name="download" size={16} /> {saving ? 'Saving…' : 'Save slide'}
             </button>
+            {canRecord && (
+              <button onClick={saveVideo} disabled={Boolean(video)} className="wrapped-pill disabled:opacity-60">
+                <Icon name="play" size={16} />
+                {video
+                  ? video.phase === 'capture'
+                    ? `Preparing… ${Math.round(video.progress * 100)}%`
+                    : `Recording… ${Math.round(video.progress * 100)}%`
+                  : 'Save as video'}
+              </button>
+            )}
             {slide.final && onOpenCard && (
               <button onClick={onOpenCard} className="wrapped-pill">
                 <Icon name="card" size={16} /> README card
               </button>
             )}
           </div>
-          <button onClick={next} disabled={last} className="wrapped-ctrl disabled:opacity-30" aria-label="Next slide">
+          <button onClick={next} disabled={last || Boolean(video)} className="wrapped-ctrl disabled:opacity-30" aria-label="Next slide">
             <Icon name="chevronRight" size={20} />
           </button>
         </div>

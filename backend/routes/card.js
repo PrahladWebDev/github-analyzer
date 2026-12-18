@@ -1,5 +1,6 @@
 const express = require('express');
 const NodeCache = require('node-cache');
+const axios = require('axios');
 const router = express.Router();
 const { analyzeUser } = require('../services/personalityEngine');
 const github = require('../services/githubService');
@@ -72,6 +73,30 @@ async function handle(req, res, login, kind) {
 }
 
 router.get('/:login/og.png', (req, res) => handle(req, res, req.params.login, 'og'));
+
+// /api/card/<user>/avatar.png — the user's GitHub photo served from this
+// site. The year-in-review slides use it so the photo always loads and is
+// included when a slide is saved as an image or video (browsers block
+// drawing pictures from other sites onto a canvas).
+const avatarCache = new NodeCache({ stdTTL: 6 * 60 * 60, useClones: false });
+router.get('/:login/avatar.png', async (req, res) => {
+  const { login } = req.params;
+  if (!NAME_RE.test(login)) return res.status(400).end();
+  const key = login.toLowerCase();
+  try {
+    let hit = avatarCache.get(key);
+    if (!hit) {
+      const profile = await github.getProfile(login);
+      const sep = profile.avatarUrl.includes('?') ? '&' : '?';
+      const r = await axios.get(`${profile.avatarUrl}${sep}s=280`, { responseType: 'arraybuffer', timeout: 8000 });
+      hit = { type: r.headers['content-type'] || 'image/png', body: Buffer.from(r.data) };
+      avatarCache.set(key, hit);
+    }
+    res.set('Cache-Control', 'public, max-age=86400').type(hit.type).send(hit.body);
+  } catch (err) {
+    res.status(err.response?.status === 404 ? 404 : 502).end();
+  }
+});
 
 router.get('/:file', (req, res) => {
   const m = req.params.file.match(/^(.+)\.(svg|png)$/i);

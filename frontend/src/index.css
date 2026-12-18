@@ -340,10 +340,12 @@ h1, h2, h3 {
 .wrapped-number {
   display: block;
   font-size: clamp(4.5rem, 20vw, 6.5rem);
-  line-height: 1;
+  /* 1.15 (not 1): html2canvas places very large text too low with a tight
+     line-height, which made saved slides overlap the line below. */
+  line-height: 1.15;
   font-weight: 800;
-  letter-spacing: -0.05em;
-  margin-top: 0.75rem;
+  letter-spacing: -0.04em;
+  margin-top: 0.5rem;
 }
 .wrapped-sub {
   margin-top: 0.9rem;
@@ -362,6 +364,11 @@ h1, h2, h3 {
 }
 .wrapped-pill {
   @apply inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white bg-black/30 backdrop-blur-sm transition hover:bg-black/45;
+}
+.wrapped-still,
+.wrapped-still * {
+  animation: none !important;
+  transition: none !important;
 }
 .wrapped-enter > * {
   animation: wrapped-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
