@@ -1,6 +1,7 @@
 import { Doughnut } from 'react-chartjs-2';
 import { themeColor, useThemeVersion } from '../theme';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import { SectionTitle } from './Icon';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -12,7 +13,7 @@ export default function LanguageChart({ languages }) {
   if (!languages.length) {
     return (
       <div className="card">
-        <h3 className="font-semibold mb-2">📚 Language Breakdown</h3>
+        <SectionTitle icon="pie">Languages</SectionTitle>
         <p className="text-gray-500 text-sm">No language data found for this user's repos.</p>
       </div>
     );
@@ -32,8 +33,8 @@ export default function LanguageChart({ languages }) {
   };
 
   return (
-    <div className="card">
-      <h3 className="font-semibold mb-3">📚 Language Breakdown</h3>
+    <div className="card h-full">
+      <SectionTitle icon="pie">Languages</SectionTitle>
       <div className="flex flex-col sm:flex-row items-center gap-4">
         <div className="w-48 h-48 shrink-0">
           <Doughnut

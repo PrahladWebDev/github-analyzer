@@ -57,3 +57,5 @@ temp/
 # package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
+# Score history (backend/data/history.json)
+backend/data/

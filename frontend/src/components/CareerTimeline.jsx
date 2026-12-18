@@ -1,3 +1,4 @@
+import Icon, { SectionTitle } from './Icon';
 
 // Builds a chronological "career" story purely from dates the GitHub API
 // actually gives us (account creation, repo creation dates). We never invent
@@ -9,7 +10,7 @@ function buildMilestones({ profile, timeline, topRepos, stats }) {
   if (profile?.createdAt) {
     milestones.push({
       date: profile.createdAt,
-      icon: '🎉',
+      icon: 'user',
       title: 'Joined GitHub',
       detail: `@${profile.login}`
     });
@@ -18,7 +19,7 @@ function buildMilestones({ profile, timeline, topRepos, stats }) {
   if (timeline?.firstRepo) {
     milestones.push({
       date: timeline.firstRepo.createdAt,
-      icon: '📦',
+      icon: 'repo',
       title: 'First public repo',
       detail: timeline.firstRepo.name,
       url: timeline.firstRepo.url
@@ -37,9 +38,9 @@ function buildMilestones({ profile, timeline, topRepos, stats }) {
   if (tookOff) {
     milestones.push({
       date: tookOff.createdAt,
-      icon: '🚀',
+      icon: 'trend',
       title: 'Created a repo that took off',
-      detail: `${tookOff.name} · ⭐ ${tookOff.stars}`,
+      detail: `${tookOff.name} · ${tookOff.stars} stars`,
       url: tookOff.url
     });
   }
@@ -48,18 +49,18 @@ function buildMilestones({ profile, timeline, topRepos, stats }) {
   if (mostStarred && mostStarred.createdAt && mostStarred.name !== tookOff?.name && mostStarred.name !== firstRepoName) {
     milestones.push({
       date: mostStarred.createdAt,
-      icon: '⭐',
+      icon: 'star',
       title: 'Created their most-starred repo',
-      detail: `${mostStarred.name} · ⭐ ${mostStarred.stars}`,
+      detail: `${mostStarred.name} · ${mostStarred.stars} stars`,
       url: mostStarred.url
     });
   }
 
   milestones.push({
     date: new Date().toISOString(),
-    icon: '📈',
+    icon: 'flag',
     title: 'Today',
-    detail: `${stats?.totalRepos ?? 0} repos · ⭐ ${stats?.totalStars ?? 0} stars total`
+    detail: `${stats?.totalRepos ?? 0} repos · ${stats?.totalStars ?? 0} stars total`
   });
 
   return milestones
@@ -73,37 +74,32 @@ export default function CareerTimeline({ profile, timeline, topRepos, stats }) {
   if (milestones.length < 2) return null;
 
   return (
-    <div className="card">
-      <h3 className="font-semibold mb-4">🛤️ Career Timeline</h3>
-      <div className="relative pl-6">
-        <div className="timeline-rail" />
-        <div className="space-y-5">
-          {milestones.map((m, i) => (
-            <div key={`${m.title}-${i}`} className="relative">
-              <div className="timeline-dot" />
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-xs text-gray-500 font-mono">
-                  {new Date(m.date).getFullYear()}
-                </span>
-                <span className="font-medium text-sm">
-                  {m.icon} {m.title}
-                </span>
-              </div>
-              {m.detail && (
-                <div className="text-xs text-gray-400 mt-0.5">
-                  {m.url ? (
-                    <a href={m.url} target="_blank" rel="noreferrer" className="hover:text-accent transition">
-                      {m.detail}
-                    </a>
-                  ) : (
-                    m.detail
-                  )}
-                </div>
-              )}
+    <div className="card h-full">
+      <SectionTitle icon="route">Career timeline</SectionTitle>
+      <ol className="timeline">
+        {milestones.map((m, i) => (
+          <li key={`${m.title}-${i}`} className="timeline-item">
+            <span className="timeline-dot" aria-hidden="true">
+              <Icon name={m.icon} size={14} />
+            </span>
+            <div className="text-xs text-gray-500 tabular-nums">
+              {new Date(m.date).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
             </div>
-          ))}
-        </div>
-      </div>
+            <div className="font-semibold text-sm mt-0.5">{m.title}</div>
+            {m.detail && (
+              <div className="text-sm text-gray-400 mt-0.5">
+                {m.url ? (
+                  <a href={m.url} target="_blank" rel="noreferrer" className="hover:text-accent transition">
+                    {m.detail}
+                  </a>
+                ) : (
+                  m.detail
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

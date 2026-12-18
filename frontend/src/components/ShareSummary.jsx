@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from './Icon';
 
 function buildSummaryText(data) {
   const { profile, stats, badges, languages, scorecard } = data;
@@ -13,7 +14,7 @@ function buildSummaryText(data) {
     topLangs ? `Top languages: ${topLangs}` : null,
     badgeLine ? `Badges: ${badgeLine}` : null,
     `Open Source Score: ${stats.openSourceScore}/100 · Docs: ${stats.documentationGrade}`,
-    `Generated with GitHub Personality Analyzer`
+    `Full report: ${window.location.origin}/profile/${profile.login}`
   ]
     .filter(Boolean)
     .join('\n');
@@ -45,7 +46,7 @@ function buildSummaryMarkdown(data) {
     badgeLines ? '**Badges:**' : null,
     badgeLines || null,
     '',
-    '_Generated with [GitHub Personality Analyzer](https://github.com/)_'
+    `_Generated with [GitHub Personality Analyzer](${window.location.origin}/profile/${profile.login})_`
   ]
     .filter((line) => line !== null)
     .join('\n');
@@ -99,27 +100,19 @@ export default function ShareSummary({ data }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <button
-        onClick={handleCopyLink}
-        title="Copy a shareable link to this profile"
-        className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
-      >
-        {linkCopied ? '✅ Link copied!' : linkFailed ? '⚠️ Copy failed' : '🔗 Copy share link'}
+    <>
+      <button onClick={handleCopyLink} className="menu-item" role="menuitem">
+        <Icon name={linkCopied ? 'check' : 'link'} size={16} />
+        {linkCopied ? 'Link copied' : linkFailed ? 'Copy failed — try again' : 'Copy link to this report'}
       </button>
-      <button
-        onClick={handleCopy}
-        className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
-      >
-        {copied ? '✅ Copied!' : failed ? '⚠️ Copy failed' : '📋 Copy shareable summary'}
+      <button onClick={handleCopy} className="menu-item" role="menuitem">
+        <Icon name={copied ? 'check' : 'copy'} size={16} />
+        {copied ? 'Summary copied' : failed ? 'Copy failed — try again' : 'Copy text summary'}
       </button>
-      <button
-        onClick={handleCopyMarkdown}
-        title="Copy as Markdown for your GitHub README"
-        className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0"
-      >
-        {mdCopied ? '✅ Copied!' : mdFailed ? '⚠️ Copy failed' : '📄 Copy as Markdown'}
+      <button onClick={handleCopyMarkdown} className="menu-item" role="menuitem">
+        <Icon name={mdCopied ? 'check' : 'markdown'} size={16} />
+        {mdCopied ? 'Markdown copied' : mdFailed ? 'Copy failed — try again' : 'Copy as Markdown'}
       </button>
-    </div>
+    </>
   );
 }

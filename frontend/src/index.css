@@ -120,10 +120,10 @@ html[data-theme='light'] {
   --card-shadow: 0 1px 3px rgba(31, 35, 40, 0.08);
 }
 
-html[data-theme='dracula'] { --color-base: 40 42 54; --color-panel: 52 55 70; --color-inset: 40 42 54; --color-border: 68 71 90; --color-accent: 189 147 249; --color-accent2: 80 250 123; --color-info: 189 147 249; --color-ink: 248 248 242; --glow-1: 189 147 249; --glow-2: 189 147 249; }
-html[data-theme='nord'] { --color-base: 46 52 64; --color-panel: 59 66 82; --color-inset: 46 52 64; --color-border: 76 86 106; --color-accent: 136 192 208; --color-accent2: 163 190 140; --color-info: 136 192 208; --color-ink: 236 239 244; --glow-1: 136 192 208; --glow-2: 136 192 208; }
-html[data-theme='synthwave'] { --color-base: 36 27 47; --color-panel: 45 36 64; --color-inset: 36 27 47; --color-border: 77 59 99; --color-accent: 255 126 219; --color-accent2: 54 249 246; --color-info: 255 126 219; --color-ink: 244 238 232; --glow-1: 255 126 219; --glow-2: 255 126 219; }
-html[data-theme='forest'] { --color-base: 27 43 31; --color-panel: 34 56 40; --color-inset: 27 43 31; --color-border: 52 80 58; --color-accent: 127 191 127; --color-accent2: 217 164 65; --color-info: 127 191 127; --color-ink: 232 240 230; --glow-1: 127 191 127; --glow-2: 127 191 127; }
+html[data-theme='dracula'] { --heat-0: 40 42 54; --color-base: 40 42 54; --color-panel: 52 55 70; --color-inset: 40 42 54; --color-border: 68 71 90; --color-accent: 189 147 249; --color-accent2: 80 250 123; --color-info: 189 147 249; --color-ink: 248 248 242; --glow-1: 189 147 249; --glow-2: 189 147 249; }
+html[data-theme='nord'] { --heat-0: 46 52 64; --color-base: 46 52 64; --color-panel: 59 66 82; --color-inset: 46 52 64; --color-border: 76 86 106; --color-accent: 136 192 208; --color-accent2: 163 190 140; --color-info: 136 192 208; --color-ink: 236 239 244; --glow-1: 136 192 208; --glow-2: 136 192 208; }
+html[data-theme='synthwave'] { --heat-0: 36 27 47; --color-base: 36 27 47; --color-panel: 45 36 64; --color-inset: 36 27 47; --color-border: 77 59 99; --color-accent: 255 126 219; --color-accent2: 54 249 246; --color-info: 255 126 219; --color-ink: 244 238 232; --glow-1: 255 126 219; --glow-2: 255 126 219; }
+html[data-theme='forest'] { --heat-0: 27 43 31; --color-base: 27 43 31; --color-panel: 34 56 40; --color-inset: 27 43 31; --color-border: 52 80 58; --color-accent: 127 191 127; --color-accent2: 217 164 65; --color-info: 127 191 127; --color-ink: 232 240 230; --glow-1: 127 191 127; --glow-2: 127 191 127; }
 
 body {
   font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -139,6 +139,270 @@ h1, h2, h3 {
 
 .card {
   @apply bg-panel border border-border rounded-3xl p-6 shadow-soft;
+}
+
+/* ---- Buttons, chips, fields ---- */
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 bg-accent text-onaccent font-semibold rounded-full px-5 py-2.5 text-sm transition hover:opacity-90 active:scale-[0.98];
+}
+.btn-ghost {
+  @apply inline-flex items-center gap-2 bg-panel border border-border rounded-full px-3.5 py-2 text-sm font-medium text-ink shadow-soft transition hover:border-accent;
+}
+.btn-soft {
+  @apply inline-flex items-center gap-1.5 bg-inset border border-border rounded-full px-3.5 py-1.5 text-sm transition hover:border-accent hover:text-accent;
+}
+.icon-btn {
+  @apply inline-flex items-center justify-center w-8 h-8 rounded-full text-gray-400 transition hover:bg-inset hover:text-ink;
+}
+.chip {
+  @apply inline-flex items-center gap-1 bg-panel border border-border rounded-full px-2.5 py-0.5 text-xs text-gray-300;
+}
+.chip-done {
+  @apply text-accent2 border-accent2/40;
+}
+.chip-active {
+  @apply bg-accent text-onaccent border-accent;
+}
+.field {
+  @apply bg-inset border border-border rounded-xl px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent;
+}
+.search-bar {
+  @apply flex items-center gap-2 p-1.5 bg-panel border border-border rounded-full shadow-soft transition focus-within:border-accent;
+}
+.search-input {
+  @apply bg-transparent text-ink pl-1 pr-3 py-2.5 flex-1 min-w-0 text-[1rem] focus:outline-none placeholder:text-gray-500;
+}
+.search-input:focus-visible {
+  outline: none;
+}
+
+/* ---- Header mode tabs ---- */
+.mode-tabs {
+  @apply inline-flex max-w-full overflow-x-auto gap-0.5 sm:gap-1 p-1 bg-panel border border-border rounded-full shadow-soft;
+  scrollbar-width: none;
+}
+.mode-tab {
+  @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 sm:px-4 py-1.5 text-sm font-medium text-gray-400 transition hover:text-ink whitespace-nowrap;
+}
+.mode-tab-active {
+  @apply bg-accent text-onaccent hover:text-onaccent;
+}
+
+/* ---- Menus ---- */
+.popover {
+  @apply absolute top-full mt-2 z-40 bg-panel border border-border rounded-2xl;
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.08);
+  animation: pop-in 0.14s ease-out both;
+}
+.menu-item {
+  @apply flex w-full items-center gap-2.5 px-4 py-2 text-sm text-left text-gray-300 transition hover:bg-inset hover:text-ink;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-panel focus:px-4 focus:py-2 focus:rounded-full focus:border focus:border-accent;
+}
+
+.skeleton {
+  @apply rounded-full bg-inset;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-pulse {
+  50% { opacity: 0.5; }
+}
+
+/* ---- Hero card: a soft accent wash in one corner ---- */
+.hero-card {
+  background-image: radial-gradient(120% 90% at 100% 0%, rgb(var(--color-accent) / 0.09), transparent 55%);
+}
+
+/* ---- Improvement plan numbers ---- */
+.step-num {
+  @apply shrink-0 w-7 h-7 rounded-full bg-accent text-onaccent text-sm font-bold flex items-center justify-center;
+}
+
+/* ---- Vertical timelines (career + tech evolution) ---- */
+.timeline {
+  @apply relative space-y-5 pl-9;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgb(var(--color-border));
+}
+.timeline-item {
+  @apply relative;
+}
+.timeline-dot {
+  @apply absolute flex items-center justify-center w-7 h-7 rounded-full bg-panel border-2 border-accent text-accent;
+  left: -2.25rem;
+  top: 0;
+}
+.timeline-dot-plain {
+  width: 14px;
+  height: 14px;
+  left: calc(-2.25rem + 7px);
+  top: 3px;
+  border: 3px solid rgb(var(--color-panel));
+  box-shadow: 0 0 0 1px rgb(var(--color-border));
+}
+
+/* ---- Contribution calendar ---- */
+.heat-grid {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+.heat-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  min-width: 9px;
+}
+.heat-month,
+.heat-day {
+  font-size: 10px;
+  line-height: 1;
+  color: rgb(var(--gray-500));
+  white-space: nowrap;
+}
+.heat-month {
+  height: 14px;
+}
+
+/* ---- One orchestrated entrance: report fades in once, score ring and
+   bars fill once. Nothing else animates on its own. ---- */
+.report-in {
+  animation: report-in 0.5s ease-out both;
+}
+@keyframes report-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.ring-progress {
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bar-fill {
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.modal-in {
+  animation: modal-in 0.2s ease-out both;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Home sample card ---- */
+.sample-card {
+  transform: rotate(1.2deg);
+}
+
+/* ---- Developer Wrapped story ---- */
+.wrapped-slide {
+  font-feature-settings: 'tnum';
+}
+.wrapped-accent {
+  background: rgb(var(--color-accent));
+  color: rgb(var(--color-on-accent));
+}
+.wrapped-panel {
+  background: rgb(var(--color-panel));
+  color: rgb(var(--color-ink));
+}
+.wrapped-inset {
+  background: rgb(var(--color-inset));
+  color: rgb(var(--color-ink));
+}
+.wrapped-kicker {
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+.wrapped-title {
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-top: 0.5rem;
+}
+.wrapped-title-sm {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+.wrapped-number {
+  display: block;
+  font-size: clamp(4.5rem, 20vw, 6.5rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  margin-top: 0.75rem;
+}
+.wrapped-sub {
+  margin-top: 0.9rem;
+  max-width: 22rem;
+  opacity: 0.8;
+  line-height: 1.5;
+}
+.wrapped-foot {
+  position: absolute;
+  bottom: 5.25rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.wrapped-ctrl {
+  @apply inline-flex items-center justify-center w-10 h-10 rounded-full text-white bg-black/25 backdrop-blur-sm transition hover:bg-black/40;
+}
+.wrapped-pill {
+  @apply inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white bg-black/30 backdrop-blur-sm transition hover:bg-black/45;
+}
+.wrapped-enter > * {
+  animation: wrapped-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wrapped-enter > *:nth-child(2) { animation-delay: 0.08s; }
+.wrapped-enter > *:nth-child(3) { animation-delay: 0.16s; }
+.wrapped-enter > *:nth-child(4) { animation-delay: 0.24s; }
+.wrapped-enter > *:nth-child(5) { animation-delay: 0.32s; }
+@keyframes wrapped-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.wrapped-enter .wrapped-bar {
+  transform-origin: bottom;
+  animation: grow-y 0.7s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wrapped-enter .wrapped-bar-x {
+  transform-origin: left;
+  animation: grow-x 0.7s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-in,
+  .modal-in,
+  .popover,
+  .wrapped-enter > *,
+  .wrapped-enter .wrapped-bar,
+  .wrapped-enter .wrapped-bar-x,
+  .skeleton {
+    animation: none;
+  }
+  .ring-progress,
+  .bar-fill {
+    transition: none;
+  }
 }
 
 :focus-visible {

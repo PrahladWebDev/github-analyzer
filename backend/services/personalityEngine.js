@@ -2,6 +2,9 @@ const github = require('./githubService');
 const { enrichTopRepos } = require('./repoIntelligence');
 const { computeScorecard } = require('./scoreEngine');
 const { buildTechEvolution } = require('./techEvolution');
+const { summarizeCalendar } = require('./calendarStats');
+const { computeRoleFit } = require('./roleFit');
+const { buildImprovementPlan } = require('./improvementPlan');
 
 /**
  * Aggregates language bytes across a user's non-fork repos.
@@ -162,12 +165,14 @@ function computeBadges({ commitTimes, languages, repos, docGrade, issues, longes
 }
 
 async function analyzeUser(username, { deepLanguages = false } = {}) {
-  const [profile, repos, orgs, events] = await Promise.all([
+  const [profile, repos, orgs, events, rawCalendar] = await Promise.all([
     github.getProfile(username),
     github.getAllRepos(username),
     github.getOrganizations(username),
-    github.getPublicEvents(username)
+    github.getPublicEvents(username),
+    github.getContributionCalendar(username)
   ]);
+  const calendar = summarizeCalendar(rawCalendar);
 
   let issues = null;
   try {
@@ -227,6 +232,25 @@ async function analyzeUser(username, { deepLanguages = false } = {}) {
   // Tech evolution: dominant language/category per account year.
   const techEvolution = buildTechEvolution(repos);
 
+  const roleFit = computeRoleFit(repos);
+  const plan = buildImprovementPlan({
+    profile,
+    repos,
+    topRepos: enrichedTopRepos,
+    scorecard,
+    doc,
+    issues,
+    languages,
+    calendar,
+    heatmap
+  });
+
+  // Names of every public repo, newest push first, for the repo check-up picker.
+  const repoNames = [...repos]
+    .sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0))
+    .slice(0, 100)
+    .map((r) => r.name);
+
   return {
     profile,
     organizations: orgs,
@@ -241,7 +265,11 @@ async function analyzeUser(username, { deepLanguages = false } = {}) {
     languages,
     commitTimes,
     heatmap,
+    calendar,
     topRepos: enrichedTopRepos,
+    repoNames,
+    roleFit,
+    plan,
     timeline: {
       firstRepo: firstRepo ? { name: firstRepo.name, createdAt: firstRepo.created_at, url: firstRepo.html_url } : null
     },

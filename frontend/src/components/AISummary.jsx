@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getAIRoast } from '../api';
+import { SectionTitle } from './Icon';
 
 export default function AISummary({ username, summary, loadingSummary }) {
   const [roast, setRoast] = useState(null);
@@ -20,9 +21,9 @@ export default function AISummary({ username, summary, loadingSummary }) {
   }
 
   return (
-    <div className="card">
-      <h3 className="font-semibold mb-3">🤖 AI Personality Summary</h3>
-      {loadingSummary && <p className="text-gray-500 text-sm">Generating summary…</p>}
+    <div className="card h-full">
+      <SectionTitle icon="ai">AI summary</SectionTitle>
+      {loadingSummary && <div className="space-y-2" aria-label="Generating summary"><div className="skeleton h-3 w-full" /><div className="skeleton h-3 w-11/12" /><div className="skeleton h-3 w-4/5" /></div>}
       {!loadingSummary && summary && (
         <p className="text-gray-300 text-sm whitespace-pre-line leading-relaxed">{summary}</p>
       )}
@@ -34,9 +35,9 @@ export default function AISummary({ username, summary, loadingSummary }) {
         <button
           onClick={handleRoast}
           disabled={loadingRoast}
-          className="text-sm bg-inset border border-border rounded-full px-4 py-1.5 hover:border-accent transition disabled:opacity-50"
+          className="btn-soft disabled:opacity-50"
         >
-          {loadingRoast ? 'Roasting…' : '🔥 Generate a light-hearted AI roast (optional)'}
+          {loadingRoast ? 'Roasting…' : 'Roast this profile (just for fun)'}
         </button>
         {roast && <p className="text-gray-300 text-sm mt-3 italic">"{roast}"</p>}
         {error && <p className="text-danger text-sm mt-2">{error}</p>}

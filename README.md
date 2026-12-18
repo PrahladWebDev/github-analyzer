@@ -5,7 +5,22 @@ personality badges, language breakdown, a commit heatmap, top repos, and an
 AI-written summary (powered by Google's Gemini free tier). Includes a compare
 mode for two developers side by side.
 
-### ✨ Recently added
+### New in this version
+
+- **Developer card for your GitHub README** — `/api/card/<user>.svg` (themes: `?theme=dark` etc.). The "README card" button gives the Markdown line to paste.
+- **Link previews** — shared `/profile/<user>` links show a 1200×630 card image on X, LinkedIn, WhatsApp, Slack and Discord (`/api/card/<user>/og.png`).
+- **Year in review ("Wrapped")** — a tappable story: contributions, busiest month, streak, coding hours, top language, best repo, archetype. Each slide can be saved as an image.
+- **Improvement plan** — up to 6 concrete steps that name the exact repos to fix, weakest scores first.
+- **Repo check-up** — a checklist per repo (README, licence, topics, tests, CI, releases, contributing guide…) with "Fix on GitHub" links.
+- **Role fit** — Frontend / Backend / Full-stack / Mobile / DevOps / Data / Systems percentages and the next skills to learn.
+- **Progress over time** — one score snapshot per user per day in `backend/data/history.json`; the report shows the change.
+- **Full-year contribution calendar** — via the GraphQL API (needs `GITHUB_TOKEN` or a signed-in visitor). Falls back to the 90-day sample.
+- **Sign in with GitHub (optional)** — your own report includes private contribution counts and lookups use your own GitHub limit.
+- **Team report** — `/team/<org>`: languages, most active people, top contributors, top repos, busiest weekday.
+- **Recruiter mode** — rank up to 10 profiles, sort any column, download CSV.
+- **New look** — logo, mode tabs, hero card, line icons, theme swatches, one Share menu, two-column layout, one-time score/bar animation.
+
+### ✨ Earlier additions
 
 - **Light/dark theme toggle** — switch themes from the header button; preference
   is remembered (`localStorage`) and respects the system theme on first visit.
@@ -88,6 +103,12 @@ Frontend runs on `http://localhost:5173` and proxies `/api` calls to the backend
 - `GET /api/ai/summary/:username` — Gemini-generated personality summary
 - `GET /api/ai/roast/:username` — optional light-hearted roast
 - `GET /api/ai/compare-verdict/:userA/:userB` — Gemini verdict comparing two developers
+- `GET /api/github/repo/:owner/:repo/checkup` — repo checklist
+- `GET /api/github/org/:org` — team report
+- `GET /api/github/batch?users=a,b,c` — recruiter mode (max 10)
+- `GET /api/card/:user.svg` / `.png` / `/api/card/:user/og.png` — developer card images
+- `GET /api/auth/config`, `/api/auth/github/login`, `/api/auth/github/callback`, `/api/auth/me`, `POST /api/auth/logout` — optional GitHub sign-in
+- `GET /profile/:user` — index.html with link-preview tags (Nginx must send `/profile/` here)
 
 ## Notes on data accuracy
 
@@ -109,6 +130,13 @@ pm2 start server.js --name github-personality-api
 # Frontend
 cd frontend && npm install && npm run build
 # serve the `dist/` folder via Nginx, proxying /api to the PM2 process
+```
+
+Nginx: also send `/profile/` to the backend so shared links get previews:
+
+```nginx
+location /api/     { proxy_pass http://127.0.0.1:5000; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }
+location /profile/ { proxy_pass http://127.0.0.1:5000; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
 ```
 
 ## Roadmap ideas not yet built

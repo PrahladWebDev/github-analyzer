@@ -8,6 +8,7 @@ import {
   Filler,
   Tooltip
 } from 'chart.js';
+import { SectionTitle } from './Icon';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -55,8 +56,8 @@ export default function PersonalityRadar({ stats, commitTimes }) {
   };
 
   return (
-    <div className="card">
-      <h3 className="font-semibold mb-3">🧭 Personality Radar</h3>
+    <div className="card h-full">
+      <SectionTitle icon="radar">Personality radar</SectionTitle>
       <div style={{ height: 260 }}>
         <Radar data={data} options={options} />
       </div>

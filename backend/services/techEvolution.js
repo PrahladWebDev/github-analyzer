@@ -67,4 +67,4 @@ function buildTechEvolution(repos) {
     .sort((a, b) => a.year - b.year);
 }
 
-module.exports = { buildTechEvolution };
+module.exports = { buildTechEvolution, LANGUAGE_CATEGORY };

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from './Icon';
 
 // Fetches the avatar and converts it to a data URL so jsPDF can embed it.
 // Degrades gracefully (skips the image) if the fetch fails for any reason —
@@ -192,15 +193,12 @@ export default function ExportPDFButton({ data, summary }) {
   }
 
   return (
-    <button
-      onClick={handleExport}
-      disabled={status === 'working'}
-      className="text-xs bg-panel border border-border rounded-full px-4 py-1.5 hover:border-accent transition text-gray-300 shrink-0 disabled:opacity-50"
-    >
-      {status === 'working' && '⏳ Building PDF…'}
-      {status === 'done' && '✅ Saved!'}
-      {status === 'error' && '⚠️ Export failed'}
-      {status === 'idle' && '📄 Export as PDF (resume)'}
+    <button onClick={handleExport} disabled={status === 'working'} className="menu-item disabled:opacity-50" role="menuitem">
+      <Icon name="file" size={16} />
+      {status === 'working' && 'Building PDF…'}
+      {status === 'done' && 'Saved'}
+      {status === 'error' && 'Export failed — try again'}
+      {status === 'idle' && 'Download PDF résumé'}
     </button>
   );
 }
