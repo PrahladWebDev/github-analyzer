@@ -44,7 +44,7 @@ function buildSlides(data) {
         />
         <p className="wrapped-kicker mt-8">Developer Wrapped</p>
         <h2 className="wrapped-title">{first}’s year on GitHub</h2>
-        <p className="wrapped-sub">Tap the right side to go on.</p>
+        <p className="wrapped-sub wrapped-hint">Tap the right side to go on.</p>
       </>
     )
   });
@@ -226,14 +226,22 @@ function buildSlides(data) {
   return slides;
 }
 
-// ---- "Save as video": each slide is captured as a picture, then played
-// into a canvas that the browser records. Mp4 where the browser can make it
-// (Safari, newer Chrome), otherwise WebM.
+// ---- "Save as video": each slide is captured as a picture, then turned
+// into a video.
+//
+// Main path (Chrome, Edge, Android, Safari 16.4+): WebCodecs encodes H.264
+// frame by frame and mp4-muxer writes a normal MP4 with its length in the
+// header. That matters: WhatsApp and video players read the length from the
+// header, and the old screen-recording approach (MediaRecorder) left it out,
+// so WhatsApp showed "1 second" and players showed no total time.
+// Fallback (older browsers): MediaRecorder, with the WebM length patched in.
 const VIDEO_W = 720;
 const VIDEO_H = 1280;
+const FPS = 30;
 const HOLD_MS = 2800;
 const FADE_MS = 450;
 const SETTLE_MS = 1500;
+const AVC_CODECS = ['avc1.4d0028', 'avc1.42e028', 'avc1.640028', 'avc1.42001f'];
 
 // Takes a picture of a slide with the browser's own renderer (html-to-image),
 // so it looks exactly like the screen. Entrance animations are switched off
@@ -255,12 +263,6 @@ async function snapshotSlide(el, pixelRatio) {
   } finally {
     el.classList.remove('wrapped-still');
   }
-}
-
-function pickVideoType() {
-  if (typeof MediaRecorder === 'undefined') return null;
-  const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-  return types.find((t) => MediaRecorder.isTypeSupported(t)) || null;
 }
 
 function drawCover(ctx, img, alpha = 1) {
@@ -288,40 +290,125 @@ function drawProgress(ctx, count, index, part) {
   }
 }
 
-function recordSlides(shots, onProgress) {
-  const mimeType = pickVideoType();
-  if (!mimeType) return Promise.reject(new Error('This browser cannot record video.'));
+// One video frame at time `t` (ms): the slide, a fade from the previous one,
+// and the progress bar.
+function drawFrame(ctx, shots, t) {
+  const i = Math.min(shots.length - 1, Math.floor(t / HOLD_MS));
+  const local = t - i * HOLD_MS;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  if (i > 0 && local < FADE_MS) {
+    drawCover(ctx, shots[i - 1]);
+    drawCover(ctx, shots[i], local / FADE_MS);
+  } else {
+    drawCover(ctx, shots[i]);
+  }
+  drawProgress(ctx, shots.length, i, Math.min(1, local / HOLD_MS));
+}
+
+function makeCanvas() {
   const canvas = document.createElement('canvas');
   canvas.width = VIDEO_W;
   canvas.height = VIDEO_H;
-  const ctx = canvas.getContext('2d');
-  const stream = canvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
+  return { canvas, ctx: canvas.getContext('2d') };
+}
+
+async function pickAvcConfig() {
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+  for (const codec of AVC_CODECS) {
+    const config = { codec, width: VIDEO_W, height: VIDEO_H, bitrate: 4_000_000, framerate: FPS, avc: { format: 'avc' } };
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const { supported } = await VideoEncoder.isConfigSupported(config);
+      if (supported) return config;
+    } catch {
+      /* try the next profile */
+    }
+  }
+  return null;
+}
+
+function pickRecorderType() {
+  if (typeof MediaRecorder === 'undefined') return null;
+  const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  return types.find((t) => MediaRecorder.isTypeSupported(t)) || null;
+}
+
+// Faster than real time, and the MP4 has a proper length in its header.
+async function encodeMp4(shots, config, onProgress) {
+  const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
+  const { canvas, ctx } = makeCanvas();
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: VIDEO_W, height: VIDEO_H, frameRate: FPS },
+    fastStart: 'in-memory'
+  });
+  let failure = null;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (e) => {
+      failure = e;
+    }
+  });
+  encoder.configure(config);
+
+  const frameUs = 1_000_000 / FPS;
+  const totalFrames = Math.round((shots.length * HOLD_MS * FPS) / 1000);
+  for (let f = 0; f < totalFrames; f += 1) {
+    if (failure) throw failure;
+    drawFrame(ctx, shots, (f * 1000) / FPS);
+    const frame = new VideoFrame(canvas, { timestamp: Math.round(f * frameUs), duration: Math.round(frameUs) });
+    encoder.encode(frame, { keyFrame: f % (FPS * 2) === 0 });
+    frame.close();
+    // Don't let the encoder queue grow without limit on slow phones.
+    while (encoder.encodeQueueSize > 8) {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    if (f % 10 === 0) {
+      onProgress(f / totalFrames);
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  await encoder.flush();
+  encoder.close();
+  if (failure) throw failure;
+  muxer.finalize();
+  onProgress(1);
+  return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
+}
+
+// Older browsers: record the canvas in real time.
+function recordWithMediaRecorder(shots, mimeType, onProgress) {
+  const { canvas, ctx } = makeCanvas();
+  const stream = canvas.captureStream(FPS);
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4_000_000 });
   const chunks = [];
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const total = shots.length * HOLD_MS;
 
   return new Promise((resolve, reject) => {
     recorder.onerror = (e) => reject(e.error || new Error('Recording failed'));
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
-      resolve({ blob: new Blob(chunks, { type: mimeType.split(';')[0] }), ext: mimeType.startsWith('video/mp4') ? 'mp4' : 'webm' });
+      const isMp4 = mimeType.startsWith('video/mp4');
+      let blob = new Blob(chunks, { type: mimeType.split(';')[0] });
+      if (!isMp4) {
+        try {
+          const { default: fixWebmDuration } = await import('fix-webm-duration');
+          blob = await fixWebmDuration(blob, total, { logger: false });
+        } catch {
+          /* keep the unpatched file */
+        }
+      }
+      resolve({ blob, ext: isMp4 ? 'mp4' : 'webm' });
     };
-    const total = shots.length * HOLD_MS;
     let start = null;
     const frame = (now) => {
       if (start === null) start = now;
       const t = Math.min(total, now - start);
-      const i = Math.min(shots.length - 1, Math.floor(t / HOLD_MS));
-      const local = t - i * HOLD_MS;
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, VIDEO_W, VIDEO_H);
-      if (i > 0 && local < FADE_MS) {
-        drawCover(ctx, shots[i - 1]);
-        drawCover(ctx, shots[i], local / FADE_MS);
-      } else {
-        drawCover(ctx, shots[i]);
-      }
-      drawProgress(ctx, shots.length, i, local / HOLD_MS);
+      drawFrame(ctx, shots, t);
       onProgress(t / total);
       if (t < total) requestAnimationFrame(frame);
       else setTimeout(() => recorder.stop(), 250);
@@ -329,6 +416,20 @@ function recordSlides(shots, onProgress) {
     recorder.start(250);
     requestAnimationFrame(frame);
   });
+}
+
+async function makeVideo(shots, onProgress) {
+  const config = await pickAvcConfig();
+  if (config) {
+    try {
+      return await encodeMp4(shots, config, onProgress);
+    } catch {
+      /* fall through to the recorder */
+    }
+  }
+  const mimeType = pickRecorderType();
+  if (!mimeType) throw new Error('This browser cannot make videos. Try Chrome or Safari.');
+  return recordWithMediaRecorder(shots, mimeType, onProgress);
 }
 
 export default function WrappedStory({ data, onClose, onOpenCard }) {
@@ -340,7 +441,10 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
   // null, or { phase: 'capture' | 'record', progress: 0..1 } while making the video
   const [video, setVideo] = useState(null);
   const [videoError, setVideoError] = useState(null);
-  const canRecord = useMemo(() => Boolean(pickVideoType()), []);
+  const canRecord = useMemo(
+    () => (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') || Boolean(pickRecorderType()),
+    []
+  );
   const slideRef = useRef(null);
   const holdRef = useRef(false);
   const videoRef = useRef(null);
@@ -426,7 +530,7 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
         shots.push(await snapshotSlide(el, Math.max(1, VIDEO_W / el.offsetWidth)));
       }
       setVideo({ phase: 'record', progress: 0 });
-      const { blob, ext } = await recordSlides(shots, (p) => setVideo({ phase: 'record', progress: p }));
+      const { blob, ext } = await makeVideo(shots, (p) => setVideo({ phase: 'record', progress: p }));
       downloadBlob(blob, `${data.profile.login}-year-in-review.${ext}`);
     } catch (err) {
       setVideoError(err?.message || 'Could not make the video.');
@@ -490,7 +594,7 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
         )}
         {video && (
           <p className="absolute bottom-20 inset-x-4 z-20 text-center text-xs text-white/90" aria-live="polite">
-            Keep this tab open — the video is being made ({slides.length * 3} seconds).
+            Keep this tab open until the video downloads.
           </p>
         )}
         <div className="absolute bottom-0 inset-x-0 z-20 flex items-center justify-between gap-2 px-4 pb-4">
@@ -507,7 +611,7 @@ export default function WrappedStory({ data, onClose, onOpenCard }) {
                 {video
                   ? video.phase === 'capture'
                     ? `Preparing… ${Math.round(video.progress * 100)}%`
-                    : `Recording… ${Math.round(video.progress * 100)}%`
+                    : `Making video… ${Math.round(video.progress * 100)}%`
                   : 'Save as video'}
               </button>
             )}
