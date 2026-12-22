@@ -21,9 +21,13 @@ jobs:
       - run: npm run dist:exe
       - run: npm run dist:store
         continue-on-error: true   # fails until Partner Center identity is filled in package.json
+      # Two downloads: the Store package on its own (upload this in Partner Center),
+      # and the installer for testing (browsers may warn about it: it is not code-signed).
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-release
-          path: |
-            desktop/release/*.exe
-            desktop/release/*.appx
+          name: analyzer-microsoft-store-appx
+          path: desktop/release/*.appx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: analyzer-windows-installer-exe
+          path: desktop/release/*.exe
