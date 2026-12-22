@@ -60,6 +60,41 @@ function proxyApi(request, url) {
   ));
 }
 
+// "Sign in with GitHub". The website sends the visitor to GitHub and GitHub sends them back to the
+// website with the token in the URL fragment (#gh_token=...). Inside the app that would leave the
+// app, so sign-in runs in its own small window instead. When GitHub sends the window back with the
+// token, the window closes and the main window opens the same page with that fragment, where the
+// web code (frontend/src/auth.js) saves it exactly as it does in the browser.
+function openGitHubSignIn(mainWin, loginPath) {
+  const auth = new BrowserWindow({
+    width: 520, height: 720, parent: mainWin, modal: true, autoHideMenuBar: true,
+    title: 'Sign in with GitHub', backgroundColor: '#ffffff',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, partition: 'ghanalyzer-signin' },
+  });
+  let done = false;
+  const finish = (url) => {
+    if (done) return true;
+    let parsed;
+    try { parsed = new URL(url); } catch { return false; }
+    const hash = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+    if (!hash.has('gh_token') && !hash.has('auth_error')) return false;
+    done = true;
+    const back = parsed.pathname.startsWith('/') && !parsed.pathname.startsWith('/api/') ? parsed.pathname : '/';
+    mainWin.loadURL(`${DEV_URL || APP_ORIGIN}${back}${parsed.hash}`);
+    if (!auth.isDestroyed()) auth.close();
+    return true;
+  };
+  // Catch the last redirect before the website itself would load.
+  auth.webContents.on('will-redirect', (event, url) => { if (finish(url)) event.preventDefault(); });
+  auth.webContents.on('will-navigate', (event, url) => { if (finish(url)) event.preventDefault(); });
+  auth.webContents.on('did-navigate', (_e, url) => finish(url));
+  auth.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  auth.loadURL(API_BASE + loginPath);
+}
+
 function isInternal(url) {
   return url.startsWith(APP_ORIGIN) || (DEV_URL && url.startsWith(DEV_URL));
 }
@@ -82,6 +117,13 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (event, url) => {
+    const signIn = isInternal(url) && new URL(url).pathname === '/api/auth/github/login';
+    if (signIn) {
+      event.preventDefault();
+      const u = new URL(url);
+      openGitHubSignIn(win, u.pathname + u.search);
+      return;
+    }
     if (!isInternal(url)) {
       event.preventDefault();
       if (/^https?:/i.test(url)) shell.openExternal(url);

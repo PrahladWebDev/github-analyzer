@@ -17,8 +17,8 @@ npm run dev        # instead: use the Vite dev server (run `npm run dev` in ../f
 ## Build for Windows (run these on a Windows machine)
 
 ```bash
-npm run dist:exe     # release/GitHub Analyzer Setup 1.0.0.exe  (installer for direct download / testing)
-npm run dist:store   # release/GitHub Analyzer 1.0.0.appx        (upload to Microsoft Store)
+npm run dist:exe     # release/GitHub Analyzer Setup 1.0.1.exe  (installer for direct download / testing)
+npm run dist:store   # release/GitHub Analyzer 1.0.1.appx        (upload to Microsoft Store)
 ```
 
 The Store package needs Windows because electron-builder uses the Windows SDK to pack it. No Windows PC?
@@ -45,3 +45,6 @@ download the artifact.
 - Tile and logo images are in `build/appx/`; the installer icon is `build/icon.ico`.
 - The desktop app shows the web UI in the cream theme by default (same look as the mobile app). Other themes stay available in the theme picker.
 - If the machine has no WebGL, the animated background is skipped and everything else works.
+- **Sign in with GitHub** opens a small sign-in window. When GitHub sends it back with the token, the
+  window closes and the app is signed in, the same as on the website. The server's `APP_URL` stays the
+  website address; nothing changes on the backend.
