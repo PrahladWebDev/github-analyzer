@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write   # to publish the release when a tag is pushed
     defaults:
       run:
         working-directory: desktop
@@ -31,3 +33,24 @@ jobs:
         with:
           name: analyzer-windows-installer-exe
           path: desktop/release/*.exe
+      - name: Publish GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GitHub Analyzer desktop ${{ github.ref_name }}
+          body: |
+            GitHub Personality Analyzer for Windows.
+
+            **What's new**
+            - Sign in with GitHub now works inside the app: full contribution history and a higher GitHub limit
+            - Year in review: a tappable "Wrapped" story of your year on GitHub
+            - Improvement plan, repo check-up and role fit
+            - Compare two developers, team reports and recruiter mode
+
+            **Download**
+            - `GitHub Analyzer Setup <version>.exe`: installer. Windows may show "Windows protected your PC" because it is not code-signed: choose More info, then Run anyway.
+            - Or get it from the Microsoft Store (signed, updates itself).
+            - The `.appx` file is the Microsoft Store package.
+          files: |
+            desktop/release/*.exe
+            desktop/release/*.appx
