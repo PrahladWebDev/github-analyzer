@@ -10,8 +10,8 @@
     "build:web": "node scripts/build-web.js",
     "start": "npm run build:web && electron .",
     "dev": "cross-env ELECTRON_DEV_URL=http://localhost:5173 electron .",
-    "dist:exe": "npm run build:web && electron-builder --win nsis --x64",
-    "dist:store": "npm run build:web && node scripts/check-store-config.js && electron-builder --win appx --x64"
+    "dist:exe": "npm run build:web && electron-builder --win nsis --x64 --publish never",
+    "dist:store": "npm run build:web && node scripts/check-store-config.js && electron-builder --win appx --x64 --publish never"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
@@ -22,9 +22,18 @@
     "appId": "com.githubanalyzer.desktop",
     "productName": "GitHub Analyzer",
     "copyright": "Copyright © Prahlad Singh",
-    "directories": { "output": "release", "buildResources": "build" },
-    "files": ["src/**/*", "web-dist/**/*", "package.json"],
-    "win": { "icon": "build/icon.ico" },
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "web-dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
@@ -36,7 +45,9 @@
       "identityName": "PrahladSinghLabs.GithubProfileAnalyzer",
       "publisher": "CN=5012F72D-7480-41B7-AEA3-A21BB6FD1626",
       "publisherDisplayName": "Prahlad Singh Labs",
-      "languages": ["en-US"],
+      "languages": [
+        "en-US"
+      ],
       "backgroundColor": "#F5EFE3",
       "showNameOnTiles": false
     }
